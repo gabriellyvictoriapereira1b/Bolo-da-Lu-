@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confeitaria Artesanal | Faça seu Pedido</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #fdf8f5;
+      color: #4a3e3d;
+      padding-bottom: 100px;
+    }
+
+    header {
+      background-color: #f4acb7;
+      color: white;
+      text-align: center;
+      padding: 2rem 1rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .grid-produtos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card-produto {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s;
+    }
+
+    .card-produto:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-produto img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .info-produto {
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .info-produto h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: #6d5959;
+    }
+
+    .info-produto .preco {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #d87093;
+      margin-bottom: 0.8rem;
+    }
+
+    .btn-adicionar {
+      background-color: #f4acb7;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      transition: background-color 0.2s;
+    }
+
+    .btn-adicionar:hover {
+      background-color: #d87093;
+    }
+
+    /* Barra do Carrinho Flutuante */
+    .carrinho-barra {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: white;
+      border-top: 2px solid #f4acb7;
+      padding: 1rem;
+      box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .carrinho-info {
+      font-size: 1.1rem;
+    }
+
+    .carrinho-info span {
+      font-weight: bold;
+      color: #d87093;
+    }
+
+    .btn-finalizar {
+      background-color: #25d366;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 0.2s;
+    }
+
+    .btn-finalizar:hover {
+      background-color: #1ebc57;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Doces & Delícias</h1>
+    <p>Escolha seus doces favoritos e faça seu pedido!</p>
+  </header>
+
+  <main class="container">
+    <div class="grid-produtos" id="grid-produtos">
+      <!-- Os 15 produtos serão inseridos via JavaScript -->
+    </div>
+  </main>
+
+  <div class="carrinho-barra">
+    <div class="carrinho-info">
+      Itens selecionados: <span id="qtd-itens">0</span> | Total: <span id="valor-total">R$ 0,00</span>
+    </div>
+    <button class="btn-finalizar" onclick="enviarPedido()">
+      🛒 Finalizar no WhatsApp
+    </button>
+  </div>
+
+  <script>
+    // Configuração da Confeiteira
+    const NUMERO_WHATSAPP = "5541999999999"; // Substitua pelo número real (DDD + Número)
+
+    // Lista com os 15 produtos
+    const produtos = [
+      { id: 1, nome: "Bolo de Chocolate", preco: 85.00, img: "https://picsum.photos/id/102/300/200" },
+      { id: 2, nome: "Red Velvet", preco: 95.00, img: "https://picsum.photos/id/103/300/200" },
+      { id: 3, nome: "Torta de Limão", preco: 60.00, img: "https://picsum.photos/id/106/300/200" },
+      { id: 4, nome: "Brigadeiro Gourmet (10 un)", preco: 25.00, img: "https://picsum.photos/id/108/300/200" },
+      { id: 5, nome: "Cupcake de Baunilha", preco: 12.00, img: "https://picsum.photos/id/139/300/200" },
+      { id: 6, nome: "Cheesecake de Morango", preco: 75.00, img: "https://picsum.photos/id/146/300/200" },
+      { id: 7, nome: "Macarons Sortidos (6 un)", preco: 35.00, img: "https://picsum.photos/id/225/300/200" },
+      { id: 8, nome: "Bolo de Cenoura com Vulcão", preco: 50.00, img: "https://picsum.photos/id/292/300/200" },
+      { id: 9, nome: "Brownie Tradicional", preco: 10.00, img: "https://picsum.photos/id/312/300/200" },
+      { id: 10, nome: "Pudim de Leite Condensado", preco: 45.00, img: "https://picsum.photos/id/425/300/200" },
+      { id: 11, nome: "Torta Holandesa", preco: 70.00, img: "https://picsum.photos/id/431/300/200" },
+      { id: 12, nome: "Donuts Recheados (4 un)", preco: 30.00, img: "https://picsum.photos/id/493/300/200" },
+      { id: 13, nome: "Bolo no Pote - Ninho", preco: 15.00, img: "https://picsum.photos/id/635/300/200" },
+      { id: 14, nome: "Beijinho de Coco (10 un)", preco: 22.00, img: "https://picsum.photos/id/824/300/200" },
+      { id: 15, nome: "Éclair de Doce de Leite", preco: 14.00, img: "https://picsum.photos/id/1080/300/200" }
+    ];
+
+    let carrinho = [];
+
+    // Renderizar os 15 produtos na tela
+    function carregarProdutos() {
+      const container = document.getElementById('grid-produtos');
+      container.innerHTML = produtos.map(p => `
+        <div class="card-produto">
+          <img src="${p.img}" alt="${p.nome}">
+          <div class="info-produto">
+            <h3>${p.nome}</h3>
+            <div class="preco">R$ ${p.preco.toFixed(2).replace('.', ',')}</div>
+            <button class="btn-adicionar" onclick="adicionarAoCarrinho(${p.id})">
+              + Adicionar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Adicionar item ao carrinho
+    function adicionarAoCarrinho(id) {
+      const produto = produtos.find(p => p.id === id);
+      carrinho.push(produto);
+      atualizarCarrinho();
+    }
+
+    // Atualizar totais na barra inferior
+    function atualizarCarrinho() {
+      document.getElementById('qtd-itens').innerText = carrinho.length;
+      
+      const total = carrinho.reduce((sum, item) => sum + item.preco, 0);
+      document.getElementById('valor-total').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+
+    // Enviar mensagem formatada para o WhatsApp da confeiteira
+    function enviarPedido() {
+      if (carrinho.length === 0) {
+        alert("Seu carrinho está vazio! Selecione ao menos um produto.");
+        return;
+      }
+
+      // Agrupar itens repetidos para a mensagem ficar organizada
+      const contagem = {};
+      carrinho.forEach(item => {
+        contagem[item.nome] = (contagem[item.nome] || 0) + 1;
+      });
+
+      let textoMensagem = "*Olá! Gostaria de fazer o seguinte pedido:*\n\n";
+      let total = 0;
+
+      for (const [nome, qtd] of Object.entries(contagem)) {
+        const itemObj = produtos.find(p => p.nome === nome);
+        const subtotal = itemObj.preco * qtd;
+        total += subtotal;
+        textoMensagem += `• ${qtd}x ${nome} - R$ ${subtotal.toFixed(2).replace('.', ',')}\n`;
+      }
+
+      textoMensagem += `\n*Total do Pedido:* R$ ${total.toFixed(2).replace('.', ',')}`;
+
+      // Encodar o texto para URL do WhatsApp
+      const urlWhatsapp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(textoMensagem)}`;
+      
+      // Abrir o WhatsApp
+      window.open(urlWhatsapp, '_blank');
+    }
+
+    // Inicializar a página
+    carregarProdutos();
+  </script>
+</body>
+</html>
